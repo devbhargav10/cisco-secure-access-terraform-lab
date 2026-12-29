@@ -30,14 +30,32 @@ Do not place real values in source files, commit them, or include them in screen
 terraform init
 terraform fmt -check
 terraform validate
-terraform plan
+terraform plan "-out=lab.tfplan"
 ```
 
-Review the plan and confirm the target tenant and intended resources. Apply only after reviewing the proposed changes:
+Review the plan and confirm the target tenant and intended resources. Then apply that saved plan, so Terraform makes only the changes you reviewed:
 
 ```powershell
-terraform apply
+terraform apply lab.tfplan
 ```
+
+Read the ID of the destination list:
+
+```powershell
+terraform output destination_list_id
+```
+
+## Change destinations
+
+Edit the default of the `destinations` variable in `variables.tf`, or override it in a `terraform.tfvars` file (ignored by Git):
+
+```hcl
+destinations = [
+  { destination = "example.net", comment = "My test entry" }
+]
+```
+
+An override replaces the whole default list. `type` defaults to `domain`; `url` and `ipv4` are also allowed.
 
 To remove resources created by the lab, inspect the destroy plan first:
 
