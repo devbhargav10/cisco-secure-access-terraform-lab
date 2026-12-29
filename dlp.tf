@@ -31,7 +31,7 @@ resource "secureaccess_dlp_real_time_rule" "lab" {
   name        = "tf-lab-dlp-rule"
   description = "Lab rule, monitor only"
   enabled     = true
-  action      = "MONITOR"
+  action      = "BLOCK"
   severity    = "INFO"
 
   data_classification_scannable_contexts = ["CONTENT"]
