@@ -25,7 +25,7 @@ resource "secureaccess_dlp_real_time_rule" "sensitive" {
   name                                   = "tf-lab-block-sensitive"
   severity                               = "CRITICAL"
   enabled                                = true
-  action                                 = "BLOCK"
+  action                                 = "MONITOR"
   data_classification_scannable_contexts = ["CONTENT"]
   data_classifications = [
     { id = secureaccess_dlp_custom_classification.sensitive.id }
