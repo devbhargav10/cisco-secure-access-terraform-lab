@@ -7,7 +7,6 @@
 crash.log
 .github/modernize/
 
-web.tf
 
 dlp_python/reports/
 dlp_python/dlp_alerts_seen.json
