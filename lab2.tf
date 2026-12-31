@@ -28,7 +28,7 @@ resource "secureaccess_destination_list" "inspect" {
   destinations = [
     for d in [
       "example.com", "example.org", "eicar.org", "opendnstest.com",
-      "internetbadguys.com", "examplemalwaredomain.com", "gist.githubusercontent.com", "gist.githubusercontent.com"
+      "internetbadguys.com", "examplemalwaredomain.com", "gist.githubusercontent.com"
     ] : { destination = d, type = "domain" }
   ]
 }

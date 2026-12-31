@@ -1,22 +1,21 @@
 """Show DLP events you have not been alerted about yet. Read-only.
 
 Usage:  python dlp_alerts.py [--severity CRITICAL ALERT] [--region us|eu] [--watch 5]
-Remembers what it has shown in dlp_alerts_seen.json.
+Remembers what it has shown in dlp_python/reports/dlp_alerts_seen.json.
 """
 import argparse
 import collections
 import json
-import pathlib
 import time
 
 from dlp_report import FIELDS, collect
-from sa_common import get_token, write_csv
+from sa_common import REPORTS, get_token, write_csv
 
-SEEN = pathlib.Path("dlp_alerts_seen.json")
+SEEN = REPORTS / "dlp_alerts_seen.json"
 
 
 def new_alerts(token, region, days, severities):
-    seen = set(json.loads(SEEN.read_text())) if SEEN.exists() else set()
+    seen = set(json.loads(SEEN.read_text(encoding="utf-8"))) if SEEN.exists() else set()
     current = [r for r in collect(token, region, days) if r["severity"] in severities]
     fresh = [r for r in current if r["eventId"] not in seen]
     return fresh, seen | {r["eventId"] for r in current}
@@ -31,7 +30,8 @@ def check(args):
     if rows:
         path = write_csv("dlp_new_alerts.csv", FIELDS, rows)
         print(f"  details in {path}")
-    SEEN.write_text(json.dumps(sorted(seen)))
+    REPORTS.mkdir(parents=True, exist_ok=True)
+    SEEN.write_text(json.dumps(sorted(seen)), encoding="utf-8")
 
 
 def main():
