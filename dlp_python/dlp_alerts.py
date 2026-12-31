@@ -6,7 +6,6 @@ Remembers what it has shown in dlp_python/reports/dlp_alerts_seen.json.
 import argparse
 import collections
 import json
-import pathlib
 import time
 
 from dlp_report import FIELDS, collect
