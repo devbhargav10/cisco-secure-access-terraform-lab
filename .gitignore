@@ -7,11 +7,7 @@
 crash.log
 .github/modernize/
 
-
-dlp_python/reports/
-dlp_python/dlp_alerts_seen.json
-
-dlp_python/reports/
-dlp_python/dlp_alerts_seen.json
-
+# Python bytecode and generated DLP reports/local alert state
 __pycache__/
+*.py[cod]
+dlp_python/reports/
