@@ -1,5 +1,0 @@
-sn,givenName,userPrincipalName,mail,memberOf
-Verma,Asha,asha.verma@lab.example.com,asha.verma@lab.example.com,"CN=Finance,CN=Users,DC=lab,DC=example,DC=com"
-Kumar,Ravi,ravi.kumar@lab.example.com,ravi.kumar@lab.example.com,"CN=Finance,CN=Users,DC=lab,DC=example,DC=com"
-Nair,Meera,meera.nair@lab.example.com,meera.nair@lab.example.com,"CN=Engineering,CN=Users,DC=lab,DC=example,DC=com"
-Singh,Karan,karan.singh@lab.example.com,karan.singh@lab.example.com,"CN=Engineering,CN=Users,DC=lab,DC=example,DC=com"
