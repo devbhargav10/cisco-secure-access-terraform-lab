@@ -1,90 +1,118 @@
 # Cisco Secure Access Terraform Lab
 
-A focused Terraform learning lab for managing a Cisco Secure Access destination list and its destinations through the CiscoDevNet Secure Access provider.
+A hands-on lab for exploring Cisco Secure Access configuration with Terraform and read-only reporting scripts. The repository is organized by lab so you can follow individual exercises without treating the examples as a complete production deployment.
 
-This is a starting point for learning provider configuration and infrastructure-as-code workflows, not a complete Secure Access tenant deployment.
+## What is included
+
+| Lab / area | What it covers |
+|---|---|
+| Lab 1 | Destination-list and destination management using Terraform |
+| Lab 2 | Internet security profile, destination lists, do-not-decrypt behavior, and laptop-scoped allow, warn, and block rules |
+| Lab 3 | Read-only inventory of directory users and groups, with sample CSV data and Cisco's user-object import template |
+| DLP | Custom data identifiers, classifications, and real-time DLP rules configured in **MONITOR** mode |
+| Google Drive DLP | A separate real-time DLP rule example for cloud file activity, also configured in **MONITOR** mode |
+| Python tools | Read-only DLP event exports, activity and inventory reports, SaaS rule inventory, combined HTML reporting, and new-event alerting |
+
+The Terraform examples are independent exercises in one working directory. Review the resources and dependencies before running a plan that includes more than one lab.
 
 ## Prerequisites
 
-- Terraform CLI
-- A Cisco Secure Access tenant and API credentials
-- API permissions for Destination Lists and Destinations (Read/Write)
-- The CiscoDevNet Secure Access provider version pinned in the Terraform configuration
+- Terraform CLI (the version constraint is in `main.tf`)
+- A Cisco Secure Access tenant for exercises that query or manage tenant resources
+- Cisco Secure Access API credentials with only the permissions needed for the exercise
+- Python 3 for the reporting tools (standard library only)
 
-The current configuration pins provider version `2.0.0-beta.0`, a beta release. Review provider release notes and schema changes before upgrading or using it for important environments.
+Some exercises require a lab roaming-computer identity or existing tenant objects. Read the comments in the relevant `.tf` file and verify prerequisites in your tenant before planning.
 
-## Configure credentials
+## Credentials and safety
 
-PowerShell:
+The provider reads credentials from the environment. Set them in your shell rather than committing credentials to Terraform files:
 
 ```powershell
 $env:SECUREACCESS_API_KEY = "<your-key>"
 $env:SECUREACCESS_API_KEY_SECRET = "<your-secret>"
 ```
 
-Do not place real values in source files, commit them, or include them in screenshots or logs. Use a dedicated API key with the minimum permissions required by the lab.
+The Python tools use the same environment variables and prompt securely if they are not set.
 
-## Run the lab
+- Never commit API keys, secrets, populated `.tfvars`, Terraform state, or plan files.
+- Use a dedicated lab API key with least-privilege permissions.
+- Inspect every Terraform plan and confirm the tenant, identities, destinations, rule priorities, and actions before applying.
+- DLP rules in the committed examples are intended to remain in `MONITOR` mode. Run `python check_monitor.py .` before planning changes.
+- Do not run `terraform apply` or `terraform destroy` against a customer or production tenant as part of these exercises.
+- The examples are not a production-ready policy baseline. Adjust scope and test with approved identities and dummy data only.
+
+## Repository layout
+
+```text
+.
+├── lab2.tf
+├── lab3.tf
+├── dlp.tf
+├── block_sensitive.tf
+├── drive_dlp.tf
+├── dlp_python/
+│   ├── dlp_alerts.py
+│   ├── dlp_report.py
+│   ├── activity_report.py
+│   ├── inventory.py
+│   ├── saas_rules.py
+│   ├── full_report.py
+│   └── reports/                 # generated CSV/HTML output and alert state
+└── lab3/
+    ├── README.md
+    ├── lab3_users_groups.csv
+    ├── lab3_users_after_changes_groups.csv
+    └── Cisco_SecureAccess_UserObject_Template.csv
+```
+
+## Start here
+
+Run non-mutating checks first:
+
+```powershell
+terraform fmt -check -recursive
+terraform init -backend=false
+terraform validate
+python check_monitor.py .
+python -m compileall -q dlp_python
+```
+
+For a tenant-backed exercise, initialize normally, create and review a plan, and apply only after confirming the exact changes:
 
 ```powershell
 terraform init
-terraform fmt -check
-terraform validate
-terraform plan "-out=lab.tfplan"
-```
-
-Review the plan and confirm the target tenant and intended resources. Then apply that saved plan, so Terraform makes only the changes you reviewed:
-
-```powershell
+terraform plan -out=lab.tfplan
+terraform show lab.tfplan
+# Apply only after reviewing the plan:
 terraform apply lab.tfplan
 ```
 
-Read the ID of the destination list:
+Terraform commands operate on the configuration in the current working directory. Because this repository contains multiple lab configurations, do not assume that a root-level plan is limited to one lab.
+
+## Lab 3: sample user and group data
+
+The `lab3/` folder contains two synthetic CSV datasets for before/after directory membership exercises and the blank Cisco user-object CSV template. These are sample files, not real customer identities. See [lab3/README.md](lab3/README.md) for their intended use.
+
+The root-level `lab3.tf` data sources query users and groups from the connected tenant; they do not create or import identities.
+
+## Python reporting tools
+
+Run the scripts from the repository root or another working directory. Generated reports and the alert de-duplication state are stored under `dlp_python/reports/`, next to the scripts, rather than in the caller's current directory.
+
+Examples:
 
 ```powershell
-terraform output destination_list_id
+python dlp_python/dlp_report.py --days 7 --region us
+python dlp_python/dlp_alerts.py --days 1 --region us
+python dlp_python/dlp_alerts.py --watch 5 --region us
+python dlp_python/full_report.py --days 7 --region us
 ```
 
-## Change destinations
+Use `--region eu` when your Secure Access logs are stored in the EU region. The alert script remembers event IDs in `dlp_python/reports/dlp_alerts_seen.json`; generated report files and this local state are intentionally ignored by Git.
 
-Edit the default of the `destinations` variable in `variables.tf`, or override it in a `terraform.tfvars` file (ignored by Git):
+The tools are read-only and require the DLP/activity reporting permissions described by the Cisco API. Treat exported reports as sensitive because they can contain user, application, file, and destination metadata. Matched content is not exported by the DLP event report.
 
-```hcl
-destinations = [
-  { destination = "example.net", comment = "My test entry" }
-]
-```
+## Validation and contribution
 
-An override replaces the whole default list. `type` defaults to `domain`; `url` and `ipv4` are also allowed.
-
-To remove resources created by the lab, inspect the destroy plan first:
-
-```powershell
-terraform plan -destroy
-terraform destroy
-```
-
-Destroy is a real change to the Secure Access tenant. Confirm the plan and make sure the destination list is not shared with another workflow.
-
-## Recommended workflow
-
-1. Authenticate with a dedicated lab API key.
-2. Initialize the pinned provider.
-3. Format and validate the configuration.
-4. Review the plan and confirm the target tenant.
-5. Apply only the intended lab resources.
-6. Verify the destination list in the Secure Access console or API.
-7. Record the provider version and observed result.
-
-## References
-
-- [Terraform Registry: CiscoDevNet Secure Access provider](https://registry.terraform.io/providers/CiscoDevNet/secureaccess/latest)
-- [Terraform CLI documentation](https://developer.hashicorp.com/terraform/cli)
-
-## Limitations
-
-- The provider version currently pinned is a beta release.
-- This is a focused learning lab, not a production landing zone.
-- It does not configure a complete Secure Access deployment, identity integration, endpoint rollout, or enterprise policy design.
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) before proposing changes.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the expected checks and pull-request details. Do not claim a live apply or API test unless it was actually performed against an authorized lab tenant.
