@@ -68,6 +68,8 @@ The Python tools use the same environment variables and prompt securely if they 
 
 ## Start here
 
+- [Future goals — 16-lab hands-on roadmap](FUTURE-GOALS.md)
+
 Run non-mutating checks first:
 
 ```powershell
