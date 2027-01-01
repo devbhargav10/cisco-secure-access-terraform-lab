@@ -18,3 +18,5 @@ jobs:
       - run: terraform init -backend=false -input=false
       - run: terraform validate
       - run: python3 check_monitor.py .
+      - name: Check Python syntax
+        run: python3 -m compileall -q dlp_python
