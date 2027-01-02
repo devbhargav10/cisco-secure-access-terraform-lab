@@ -18,10 +18,10 @@ The lab numbers below are the new canonical numbering and replace the earlier La
 | 7 | AWS resource connector and private application | 6 | AWS lab pending | Build a test AWS resource connector and verify private-app reachability. |
 | 8 | ZTA client and browser access, including private access rules | 6 | AWS / enrolment dependency | Complete Lab 6 first if identity-provider enrolment is required; then validate client and browser access paths and policy decisions. |
 | 9 | AWS IPsec tunnel and routing, with IPS | 3, 5 | AWS lab pending | Validate tunnel state, routes, return path and intended IPS inspection path. |
-| 10 | DLP, including SaaS API DLP | 7 | Needs saved test evidence | Rules exist. Run controlled upload/API test cases and save policy, event and outcome evidence. |
+| 10 | DLP, including SaaS API DLP and cloud uploads | 7 | Needs saved test evidence | Real-time DLP and Google Drive/cloud-upload rules are configured, and dummy data has triggered events. Capture a repeatable evidence set covering the rule, test file/content, event and observed monitor outcome. |
 | 11 | Cloud malware protection | 7 | To do | Exercise supported test cases and record detection and policy outcomes. |
 | 12 | Sandboxing with Malware Analytics | 7 | Blocked: account access | Resume when required account or service access is available. Do not mark complete without access and evidence. |
-| 13 | AI Guardrails | 7 | To do | Test representative prompts/content against configured guardrail rules and save outcomes. |
+| 13 | AI Guardrails | 7 | Needs saved test evidence | AI Guardrails have been tested and rules created. Save representative prompt/content cases, rule configuration and resulting event/outcome evidence so the lab can be repeated. |
 | 14 | Remote browser isolation | 7 | To do | Validate an eligible isolated browsing flow and capture the policy and user experience. |
 | 15 | Endpoint security integration | 7 | Dependency check | Identify available endpoint/security tools and integrations before defining the executable test. |
 | 16 | Remote access VPN | 8 | To do | Build and validate a remote-access VPN workflow, including authentication, client/profile, traffic steering and reachability as applicable. |
@@ -43,8 +43,8 @@ Have AWS sign-in and the intended AWS region ready. If available, also prepare a
 
 ### Next: labs that do not require a VM
 
-- **Lab 10 — DLP and SaaS API DLP.**
-- **Lab 13 — AI Guardrails.**
+- **Lab 10 — DLP and SaaS API DLP:** capture repeatable evidence for existing real-time and cloud-upload rules.
+- **Lab 13 — AI Guardrails:** capture repeatable evidence for the tested rules.
 - **Lab 14 — Remote browser isolation.**
 
 ### Then, as time and access allow
